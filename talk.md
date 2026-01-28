@@ -1,10 +1,8 @@
-# Python on Android
-
-## How to Integrate Python and Your Android Apps
-
-### by Mario Bodemann
-
-<!-- end_slide -->
+---
+title: "Python on Android"
+sub_title: How to and why should you?
+author: Mario Bodemann
+---
 
 # (Disclaimer: _Mario Bodemann_)
 
@@ -100,7 +98,8 @@ fraktur -f slack -- Welcome!
 # termux-gui & termux-api
 
 * Plugin for termux
-* Gives access to Android UI
+* Gives access to Android
+  * native dialogs, ui,
   * clipboard, camera,
   * SMS, calls, contacts
   * …
@@ -133,7 +132,7 @@ termux-dialog -t hello
 * using _subprocess_ library
 * calling termux-gui binaries
 
-~~~ pbcopy
+~~~ python
 import subprocess
 
 r = subprocess.run(
@@ -148,7 +147,7 @@ print(r.stdout.decode())
 
 # termux: Fraktur
 
-~~~ pbcopy
+~~~ python
 import sys
 sys.path += ['/data/data/com.termux/files/home/s9s']
 
@@ -165,7 +164,7 @@ print(options)
 
 # Fraktur: Show Options to User
 
-~~~ pbcopy
+~~~ python
 import subprocess
 proc = subprocess.run(
     [
@@ -184,7 +183,7 @@ print(proc.stdout.decode())
 
 # Fraktur: Copy Answer to Clipboard
 
-~~~ pbcopy
+~~~ python
 import json
 response = json.loads(
     proc.stdout
@@ -215,19 +214,16 @@ subprocess.run([
 
 # termux 2.0
 
-
- 
-
-
 <!-- end_slide -->
 
 # Current approach
 
 * Bridging from Python to termux to Android
 * Limited UI flexibility
-* brittle 
-  * Android says no?
-  * termux says no?
+* Brittle 
+  * Android updates, breaking termux?
+  * termux updates, breaking ui scripts?
+* installation for users?
 
 <!-- end_slide -->
 
@@ -248,15 +244,15 @@ subprocess.run([
 * easy-to-use 
 * web microframework
 
-~~~ pbcopy
+~~~ bash
 pip install flask
 ~~~
 
 <!-- end_slide -->
 
-# Import Flask and create Server
+# Import Flask and create a server
 
-~~~ termux-python
+~~~ python
 from flask import Flask
 app = Flask('Fraktur.Server')
 
@@ -269,9 +265,9 @@ app.run()
 
 <!-- end_slide -->
 
-# Call *fraktur* for Server POST
+# Call *fraktur* as POST
 
-~~~ termux-python
+~~~ python
 message = request.get_data().decode()
 
 return fraktur.generate(
@@ -282,19 +278,19 @@ return fraktur.generate(
 
 <!-- end_slide -->
 
-# DEMO: *Flask Server on Android*
+# DEMO: *Flask server on Android*
 
 * test webserver
 * should return list of messages
 * but formated through _fraktur_
 
-~~~ termux-python 
-curl 127.0.0.1:5000 -d 'Hello WOrld 2.01' | jq
+~~~ bash 
+curl 127.0.0.1:5000 -d 'Hello World 3.14' | jq
 ~~~
 
 <!-- end_slide -->
 
-![](pyweb-curl.png)
+![image:width:85%](pyweb-curl.png)
 
 <!-- end_slide -->
 
@@ -305,7 +301,6 @@ curl 127.0.0.1:5000 -d 'Hello WOrld 2.01' | jq
 * Retrofit
 * Kotlinx Serialization
 * Coroutines
-
 
 * No tests, because YOLO
 {: .hidden }
@@ -377,7 +372,7 @@ LazyColumn {
 }
 ~~~
 
----
+<!-- end_slide -->
 
 # Android Interop: Clipboard Manager
 
@@ -407,15 +402,13 @@ good                        | improvements
 clean separation (work/ui)  | android:usesCleartextTraffic="true" 👀
 flexible                    | manual python dependencies
 native                      | 
-fast                        | developer and user experience 🧐  
-
+fast                        | **developer and __user__ experience 🧐**  
 
 <!-- end_slide -->
 
 # Chaquopy
 
 ## Python Runtime Embedded in Android App
-
 
 <!-- end_slide -->
 
