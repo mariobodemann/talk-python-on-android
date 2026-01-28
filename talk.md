@@ -541,7 +541,7 @@ suspend fun requestFraktures(
 
 ### Answers {: style="flex:1" }  
 
-github.com/mariobodemann/talk-berlindroid-2026-python-on-android
+github.com/mariobodemann/talk-python-on-android
 
 
 
