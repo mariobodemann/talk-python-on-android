@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import math
 import random
 import sys
@@ -56,6 +57,7 @@ fonts = {
     'script': "𝒜𝐵𝒞𝒟𝐸𝐹𝒢𝐻𝐼𝒥𝒦𝐿𝑀𝒩𝒪𝒫𝒬𝑅𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵𝒶𝒷𝒸𝒹𝑒𝒻𝑔𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝑜𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫!? ",
     'script-bold': "𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝓌𝓍𝓎𝓏𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫!? ",
     'slack': list(map(lambda x: slackify('white', x), default_fraktur)),
+    'slack-scrabble': list(map(lambda x: f':l-{x.lower()}:' if x.isalpha() else ':l-blank:', default_fraktur)),
     'slack-random': list(map(lambda x: slackify(('yellow', 'white'), x), default_fraktur)),
     'slack-yellow': list(map(lambda x: slackify('yellow', x), default_fraktur)),
     'small-caps': "ABCDEFGHIJKLMNOPQRSTUVWXYZᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫!? ",
@@ -64,7 +66,7 @@ fonts = {
 
 boxes = {
     'single': '┌─┐│ │└─┘',
-    'cheap': '+-+| |+-+',
+    'ascii': '+-+| |+-+',
     'double': '╔═╗║ ║╚═╝',
     'thick': '┏━┓┃ ┃┗━┛',
     'round': '╭─╮│ │╰─╯',
@@ -280,7 +282,7 @@ def main():
     parser.add_argument(
         '--font', '-f',
         metavar='FONT | all',
-        help=f'One font of "{", ".join(fonts.keys())}", or "all" for all fonts consecutively.'
+        help=f'One font of [{", ".join(['all'] + list(fonts.keys()))}], "all" for all fonts consecutively.'
     )
     parser.add_argument(
         '--modes', '-m',
@@ -293,12 +295,12 @@ def main():
     parser.add_argument(
         '--box', '-b',
         metavar='BOX',
-        help=f'Select a box from "{", ".join(boxes.keys())}".'
+        help=f'Select a box from [{", ".join(['all'] + list(boxes.keys()))}], "all" for cascading boxes.'
     )
     parser.add_argument(
         '--align', '-a',
         metavar='ALIGNMENT',
-        help=f'Select a text alignment (in box) from one of "{", ".join(box_alignments.keys())}".'
+        help=f'Select a text alignment (in box) from one of [{", ".join(box_alignments.keys())}].'
     )
     parser.add_argument(
         '--list', '-l',
