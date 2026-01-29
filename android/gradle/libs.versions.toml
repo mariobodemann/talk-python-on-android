@@ -11,7 +11,7 @@ composeBom = "2024.09.00"
 retrofit = "3.0.0"
 kserial = "1.9.0"
 retrofit-kserial = "2.3.0-Beta1"
-python = "16.1.0"
+python = "17.0.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
