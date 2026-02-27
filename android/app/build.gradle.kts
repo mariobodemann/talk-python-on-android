@@ -62,9 +62,11 @@ dependencies {
 chaquopy {
     defaultConfig {
         pip {
-	    install("pystitch")
+            install("requests")
+            install("cryptography")
+            install("yubihsm")
         }
 
-        version = "3.14"
+        version = "3.13"
     }
 }

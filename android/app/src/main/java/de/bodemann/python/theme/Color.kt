@@ -1,4 +1,4 @@
-package de.bodemann.fraktur.ui.theme
+package de.bodemann.python.theme
 
 import androidx.compose.ui.graphics.Color
 
