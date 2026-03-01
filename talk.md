@@ -1,6 +1,6 @@
 ---
 title: "Python on Android"
-sub_title: How to and why should you?
+sub_title: How to use Python libraries in Android apps.
 author: Mario Bodemann
 ---
 
@@ -8,7 +8,7 @@ author: Mario Bodemann
 
 * Android Developer Advocate @ Yubico
   * We do YubiKeys
-  * Come talk to me afterwards for a chance to get one
+  * Come talk to me for a chance to get one
 * Ask me about 
   * FIDO 2 / WebAuthn 
   * Android Development
@@ -17,275 +17,217 @@ author: Mario Bodemann
 
 <!-- end_slide -->
 
-![image:width:85%](python-logo.png)
+<!-- column_layout: [1, 3, 1] -->
+<!-- column: 1 -->
+![image:width:100%](python-logo.png)
 
 <!-- end_slide -->
 
 # Python: Hello World
 
+🙋🙋‍♀️🙋‍♂️i Who has written something in Python before?
+
+<!-- end_slide -->
+
+# Python: Hello World
+
+<!-- column_layout: [3, 2] -->
+<!-- column: 0 -->
+
+My reasons
 * Low WTFs per minute
 * Runs everywhere (Linux, Mac, Windows, Android)
   * We ignore iOS 🫢
 * Compilation at runtime
 
+<!-- column: 1 -->
+
 ~~~ python +exec
 def hello(name):
   print(f"Hello World, {name}!")
 
-hello('GDG Berlin Android')
+hello('Talent Arena')
 ~~~
 
 <!-- end_slide -->
 
-# Python: Hello scipy
+# Python: Hello YubiHSM
+
+<!-- column_layout: [3, 2] -->
+<!-- column: 0 -->
+
+* Some libraries only exist in Python
+* Example: YubiHSM
+  * **H**ardware
+  * **S**ecurity
+  * **M**odule
+  * Can encrypy/decrypt/sign/...
+
+<!-- column: 1 -->
+
+![image:width:100%](yubihsm.png)
+
+<!-- end_slide -->
+
+# YubiHSM: How I Use It (💻)
 
 ~~~ python +exec
-from scipy.signal import wiener
-import matplotlib.pyplot as plt
-import numpy as np
-
-rng = np.random.default_rng()
-img = rng.random((40, 40))
-
-filtered_ = wiener(img, (5, 5))
-f, (plot1, plot2) = plt.subplots(1, 2, label="🌭")
-plot1.imshow(img)
-plot2.imshow(filtered_)
-plt.show()
+/// # do not mind the man behond the curtain
+/// import sys
+/// sys.path += ['android/app/src/main/python']
+/// from PyHsm import PyHsm
+hsm = PyHsm()
+hsm.connect('http://localhost:12345')
+hsm.locate_key(1337)
+/// hsm.disconnect()
 ~~~
-
-<!-- end_slide -->
-
-# Python: How I Use It
-
-~~~ bash +exec
-fraktur -m rainbow -b round -f caps -- Welcome!
+~~~ python +exec
+/// import sys
+/// sys.path += ['android/app/src/main/python']
+/// from PyHsm import PyHsm
+/// hsm = PyHsm()
+/// hsm.connect('http://localhost:12345')
+/// hsm.locate_key(1337)
+message = 'Hello TalentArena'
+blob = hsm.encrypt(message.encode())
+print(f'blob: {blob.hex()}')                        
+/// hsm.disconnect()
 ~~~
-
-<!-- end_slide -->
-
-# Python: How I Use It 2
-
-~~~ bash +exec
-fraktur -f chess -- Welcome!
+~~~ python +exec
+/// import sys
+/// sys.path += ['android/app/src/main/python']
+/// from PyHsm import PyHsm
+/// hsm = PyHsm()
+/// hsm.connect('http://localhost:12345')
+/// hsm.locate_key(1337)
+/// message = 'Hello TalentArena'
+/// blob = hsm.encrypt(message.encode())
+result = hsm.decrypt(blob)
+print(result)
+/// hsm.disconnect()
 ~~~
-
-<!-- end_slide -->
-
-# Python: How I Use It 2.1
-
-~~~ bash +exec
-fraktur -f slack -- Welcome!
+~~~ python +exec
+/// import sys
+/// sys.path += ['android/app/src/main/python']
+/// from PyHsm import PyHsm
+/// hsm = Hsm()
+/// hsm.connect('http://localhost:12345')
+hsm.disconnect()
 ~~~
 
 <!-- end_slide -->
 
 # Python on Android
 
+## Termux
+
 <!-- end_slide -->
 
-# Python on Android: termux
+# Python on Android: Termux
 
-* termux is an Android app
-  * https://termux.org
-* Install through 'F-Droid'
-* Runs a terminal
+https://termux.org
+*Install through 'F-Droid'*
+
+* Runs a terminal in an App
+* Usual \*nix tools
 * Can install open source tools
 * Python is OSS 🤯
 
 <!-- end_slide -->
 
-# termux-gui & termux-api
+# Excurse: termux-gui & termux-api
 
-* Plugin for termux
-* Gives access to Android
-  * native dialogs, ui,
-  * clipboard, camera,
-  * SMS, calls, contacts
-  * …
+* Plugins for termux
+* native dialogs, ui,
+* clipboard, camera,
+* SMS, calls, contacts
+* …
 
 <!-- end_slide -->
 
 # DEMO: termux in Android
 
-~~~ termux
-adb install f-droid.apk
+~~~ bash +exec
+/// /Users/Mario.Bodemann/Library/Android/sdk/emulator/emulator -no-snapshot @Pixel_9a
+/// function run_emulator() { echo; }
+run_emulator
 ~~~
 
-~~~ termux
+<!-- pause -->
+
+~~~ bash +exec
+/// adb am start com.termux/com.termux.HomeActivity
+/// alias install=echo
 install termux
 ~~~
 
-~~~ termux
+<!-- pause -->
+
+~~~ bash +exec
+/// function termux-dialog() { 
+///   adb shell input text "termux-dialog $@"; 
+/// }
 termux-dialog -t hello
 ~~~
 
+<!-- end_slide -->
 
-~~~ bash +exec
-/Users/Mario.Bodemann/Library/Android/sdk/emulator/emulator -no-snapshot @Pixel_9a
-~~~
+# Termux: Interaction with Android app
 
 <!-- end_slide -->
 
-# termux-gui in python
+# Termux: Local Webserver
 
-* using _subprocess_ library
-* calling termux-gui binaries
-
-~~~ python
-import subprocess
-
-r = subprocess.run(
-    ["termux-dialog", "-t", "hello"],
-    capture_output=True
-)
-
-print(r.stdout.decode())
-~~~
-
-<!-- end_slide -->
-
-# termux: Fraktur
-
-~~~ python
-import sys
-sys.path += ['/data/data/com.termux/files/home/s9s']
-
-import fraktur
-options = fraktur.generate(
-    'Hello GDG Berlin Android',
-    font='all'
-).splitlines()
-
-print(options)
-~~~
-
-<!-- end_slide -->
-
-# Fraktur: Show Options to User
-
-~~~ python
-import subprocess
-proc = subprocess.run(
-    [
-        "termux-dialog", 
-        "sheet", 
-        "-t", "Frakturize?", 
-        "-v", f"{options}"
-    ],
-    capture_output=True
-)
-
-print(proc.stdout.decode())
-~~~
-
-<!-- end_slide -->
-
-# Fraktur: Copy Answer to Clipboard
-
-~~~ python
-import json
-response = json.loads(
-    proc.stdout
-)
-
-subprocess.run([
-    "termux-clipboard-set", 
-    response["text"]
-])
-~~~
-
-<!-- end_slide -->
-
-# 🎉
-
-<!-- end_slide -->
-
-# Sub Summary
-
-* termux with Python
-  * Python can call fraktur
-  * Python can call termux
-  * termux can do Android
-* Ergo
-  * **Python Fraktur can interact with Android**
-
-<!-- end_slide -->
-
-# termux 2.0
-
-<!-- end_slide -->
-
-# Current approach
-
-* Bridging from Python to termux to Android
-* Limited UI flexibility
-* Brittle 
-  * Android updates, breaking termux?
-  * termux updates, breaking ui scripts?
-* installation for users?
-
-<!-- end_slide -->
-
-# termux Python Web Android App
-
-* Python Web
-  * Flask
-  * Fraktur
-* Android UI
+* Bridging from Python running in Termux to Android
+* Python local Server on Android
+  * Flask Server
+  * YubiHsm for talking to hardware
+* Android App
   * Jetpack Compose
   * Retrofit
+  * Usual setup
 
 <!-- end_slide -->
 
-# termux Web: Flask 🧪
+# Termux: Flask Webserver 🧪
 
 * lightweight
 * easy-to-use 
 * web microframework
 
-~~~ bash
-pip install flask
-~~~
-
 <!-- end_slide -->
-
-# Import Flask and create a server
+# Termux: Flask Code
 
 ~~~ python
 from flask import Flask
-app = Flask('Fraktur.Server')
-
-@app.post('/')
-def hello():
-  # see next slide
-
-app.run()
+from flask import request
 ~~~
-
-<!-- end_slide -->
-
-# Call *fraktur* as POST
-
+<!-- pause -->
 ~~~ python
-message = request.get_data().decode()
-
-return fraktur.generate(
-    message, 
-    font='all'
-).splitlines()
+app = Flask('HSM.Proxy')
+~~~
+<!-- pause -->
+~~~ python
+@app.post('/encrypt')
+def encrypt():
+  message = request.get_data()
+  return hsm.encrypt(message)
+~~~
+<!-- pause -->
+~~~ python
+app.run()
 ~~~
 
 <!-- end_slide -->
 
 # DEMO: *Flask server on Android*
 
-* test webserver
-* should return list of messages
-* but formated through _fraktur_
+* Open Termux
+* Run Python flask WebServer
+* Experiment with curl
 
 ~~~ bash 
-curl 127.0.0.1:5000 -d 'Hello World 3.14' | jq
+echo "something"
 ~~~
 
 <!-- end_slide -->
@@ -304,6 +246,10 @@ curl 127.0.0.1:5000 -d 'Hello World 3.14' | jq
 
 * No tests, because YOLO
 {: .hidden }
+
+<!-- end_slide -->
+
+# {Abstract Class}
 
 <!-- end_slide -->
 
