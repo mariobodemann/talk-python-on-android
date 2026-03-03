@@ -1,305 +1,268 @@
 ---
 title: "Python on Android"
-sub_title: How to and why should you?
+sub_title: How to use Python libraries in Android apps
 author: Mario Bodemann
+options:
+  h1_slide_titles: true
 ---
 
 # (Disclaimer: _Mario Bodemann_)
 
 * Android Developer Advocate @ Yubico
   * We do YubiKeys
-  * Come talk to me afterwards for a chance to get one
+  * Come talk to me for a chance to get one
 * Ask me about 
-  * FIDO 2 / WebAuthn 
-  * Android Development
-  * Building and sewing things
+  * FIDO 2 / WebAuthn / Passkeys
+  * Android app development
+  * Building and sewing **things**
 * I use Python alongside Kotlin (#noHate)
 
 <!-- end_slide -->
 
-![image:width:85%](python-logo.png)
+# The Task: Decrypt and Encrypt text on Android
+
+<!-- pause -->
+<!-- column_layout: [2, 2] -->
+<!-- column: 0 -->
+
+![image:width:85%](yubihsm.png)
+
+<!-- pause -->
+
+<!-- column: 1 -->
+
+*Idea: Use YubiHSM*
+
+* *H*ardware
+* *S*ecurity
+* *M*odule
+* Can encrypy/decrypt
+  * And much more
+  * Private key stays
+* Library exist
+
+<!-- end_slide -->
+
+![image:width:100%](python-logo.png)
 
 <!-- end_slide -->
 
 # Python: Hello World
 
+## 🙋🙋‍♀️🙋‍♂️
+
+###  Who has written something in Python before?
+
+<!-- pause -->
+
+###  Who has written something for Android before?
+
+<!-- end_slide -->
+
+# Python: Hello World
+
+<!-- column_layout: [2, 3] -->
+<!-- column: 0 -->
+
+My reasons
 * Low WTFs per minute
 * Runs everywhere (Linux, Mac, Windows, Android)
   * We ignore iOS 🫢
 * Compilation at runtime
+* Fast
+  * in developing
+  * in execution
+
+<!-- column: 1 -->
 
 ~~~ python +exec
 def hello(name):
   print(f"Hello World, {name}!")
 
-hello('GDG Berlin Android')
+hello('Talent Arena')
 ~~~
 
 <!-- end_slide -->
 
-# Python: Hello scipy
+# YubiHSM: How I Use It (💻)
 
 ~~~ python +exec
-from scipy.signal import wiener
-import matplotlib.pyplot as plt
-import numpy as np
+/// # do not mind the man behond the curtain
+/// import sys
+/// sys.path += ['android/app/src/main/python']
+/// from PyHsm import PyHsm
+hsm = PyHsm()
+hsm.connect('http://localhost:12345')
+hsm.locate_key(1337)
+print(hsm.key)
+/// hsm.disconnect()
+~~~
+<!-- end_slide -->
 
-rng = np.random.default_rng()
-img = rng.random((40, 40))
+# YubiHSM: How I Use It (💻)
+~~~ python +exec
+/// import sys
+/// sys.path += ['android/app/src/main/python']
+/// from PyHsm import PyHsm
+/// hsm = PyHsm()
+/// hsm.connect('http://localhost:12345')
+/// hsm.locate_key(1337)
+message = 'Hello Talent Arena'
+blob = hsm.encrypt(message.encode())
+print(f'blob: {blob.hex()}')                        
+/// hsm.disconnect()
+~~~
+<!-- end_slide -->
 
-filtered_ = wiener(img, (5, 5))
-f, (plot1, plot2) = plt.subplots(1, 2, label="🌭")
-plot1.imshow(img)
-plot2.imshow(filtered_)
-plt.show()
+# YubiHSM: How I Use It (💻)
+~~~ python +exec
+/// import sys
+/// sys.path += ['android/app/src/main/python']
+/// from PyHsm import PyHsm
+/// hsm = PyHsm()
+/// hsm.connect('http://localhost:12345')
+/// hsm.locate_key(1337)
+/// message = 'Hello Talent Arena'
+/// blob = hsm.encrypt(message.encode())
+result = hsm.decrypt(blob)
+print(result)
+/// hsm.disconnect()
 ~~~
 
 <!-- end_slide -->
 
-# Python: How I Use It
-
-~~~ bash +exec
-fraktur -m rainbow -b round -f caps -- Welcome!
-~~~
-
-<!-- end_slide -->
-
-# Python: How I Use It 2
-
-~~~ bash +exec
-fraktur -f chess -- Welcome!
-~~~
-
-<!-- end_slide -->
-
-# Python: How I Use It 2.1
-
-~~~ bash +exec
-fraktur -f slack -- Welcome!
-~~~
-
-<!-- end_slide -->
-
+<!-- jump_to_middle -->
 # Python on Android
 
+## Now what? Termux!
+
 <!-- end_slide -->
 
-# Python on Android: termux
+# Python on Android: Termux
 
-* termux is an Android app
-  * https://termux.org
-* Install through 'F-Droid'
-* Runs a terminal
+https://termux.org
+
+(*Install through 'F-Droid'*)
+
+* Runs a terminal as an Android app
+* Contains Usual \*nix tools
 * Can install open source tools
-* Python is OSS 🤯
+* Python is OSS 
 
 <!-- end_slide -->
 
-# termux-gui & termux-api
-
-* Plugin for termux
-* Gives access to Android
-  * native dialogs, ui,
-  * clipboard, camera,
-  * SMS, calls, contacts
-  * …
-
-<!-- end_slide -->
-
-# DEMO: termux in Android
-
-~~~ termux
-adb install f-droid.apk
-~~~
-
-~~~ termux
-install termux
-~~~
-
-~~~ termux
-termux-dialog -t hello
-~~~
-
+# DEMO: Termux in Android (Emulator)
 
 ~~~ bash +exec
-/Users/Mario.Bodemann/Library/Android/sdk/emulator/emulator -no-snapshot @Pixel_9a
+echo 'start emulator'
+/// ~/Library/Android/sdk/emulator/emulator -no-snapshot @Pixel_9a
 ~~~
 
 <!-- end_slide -->
 
-# termux-gui in python
+# DEMO: Termux in Android (App)
 
-* using _subprocess_ library
-* calling termux-gui binaries
-
-~~~ python
-import subprocess
-
-r = subprocess.run(
-    ["termux-dialog", "-t", "hello"],
-    capture_output=True
-)
-
-print(r.stdout.decode())
+~~~ bash +exec
+adb shell am start com.termux/com.termux.HomeActivity
 ~~~
 
 <!-- end_slide -->
 
-# termux: Fraktur
-
-~~~ python
-import sys
-sys.path += ['/data/data/com.termux/files/home/s9s']
-
-import fraktur
-options = fraktur.generate(
-    'Hello GDG Berlin Android',
-    font='all'
-).splitlines()
-
-print(options)
-~~~
-
-<!-- end_slide -->
-
-# Fraktur: Show Options to User
-
-~~~ python
-import subprocess
-proc = subprocess.run(
-    [
-        "termux-dialog", 
-        "sheet", 
-        "-t", "Frakturize?", 
-        "-v", f"{options}"
-    ],
-    capture_output=True
-)
-
-print(proc.stdout.decode())
-~~~
-
-<!-- end_slide -->
-
-# Fraktur: Copy Answer to Clipboard
-
-~~~ python
-import json
-response = json.loads(
-    proc.stdout
-)
-
-subprocess.run([
-    "termux-clipboard-set", 
-    response["text"]
-])
-~~~
-
-<!-- end_slide -->
-
-# 🎉
-
-<!-- end_slide -->
-
-# Sub Summary
-
-* termux with Python
-  * Python can call fraktur
-  * Python can call termux
-  * termux can do Android
-* Ergo
-  * **Python Fraktur can interact with Android**
-
-<!-- end_slide -->
-
-# termux 2.0
-
-<!-- end_slide -->
-
-# Current approach
-
-* Bridging from Python to termux to Android
-* Limited UI flexibility
-* Brittle 
-  * Android updates, breaking termux?
-  * termux updates, breaking ui scripts?
-* installation for users?
-
-<!-- end_slide -->
-
-# termux Python Web Android App
-
-* Python Web
-  * Flask
-  * Fraktur
-* Android UI
-  * Jetpack Compose
-  * Retrofit
-
-<!-- end_slide -->
-
-# termux Web: Flask 🧪
-
-* lightweight
-* easy-to-use 
-* web microframework
+# DEMO: Termux in Android (cli)
 
 ~~~ bash
-pip install flask
+ls
+~~~
+
+~~~ bash
+cowsay 'hello Talent Arena'
+~~~
+
+~~~ bash
+termux-dialog -t 'Question' -i 'Talent Arena?'
+~~~
+
+### But also
+
+~~~ bash
+python
 ~~~
 
 <!-- end_slide -->
 
-# Import Flask and create a server
+# Local Webserver
+
+## From Python running in Termux to Android app
+
+* Python local Server on Android
+  * Local Web Server
+  * Server receives requests from app
+  * Server talks to YubiHsm through library
+
+* Android App
+  * Jetpack Compose UI
+  * Retrofit for networking layer
+
+<!-- end_slide -->
+
+# Python Webserver - Flask 🧪
 
 ~~~ python
-from flask import Flask
-app = Flask('Fraktur.Server')
-
-@app.post('/')
-def hello():
-  # see next slide
-
+from flask import Flask, request
+~~~
+<!-- pause -->
+~~~ python
+app = Flask('HSM.Proxy')
+~~~
+<!-- pause -->
+~~~ python
+@app.post('/encrypt')
+def encrypt():
+  message = request.get_data()
+  return hsm.encrypt(message)
+~~~
+<!-- pause -->
+~~~ python
 app.run()
-~~~
-
-<!-- end_slide -->
-
-# Call *fraktur* as POST
-
-~~~ python
-message = request.get_data().decode()
-
-return fraktur.generate(
-    message, 
-    font='all'
-).splitlines()
 ~~~
 
 <!-- end_slide -->
 
 # DEMO: *Flask server on Android*
 
-* test webserver
-* should return list of messages
-* but formated through _fraktur_
+* Open Termux
+* Run Python flask WebServer
 
-~~~ bash 
-curl 127.0.0.1:5000 -d 'Hello World 3.14' | jq
+~~~ bash +exec 
+adb shell input text python\\ ProxyHsm.py\\\&
+~~~
+<!-- end_slide -->
+
+# DEMO: *Flask server on Android*
+
+* Test server with `curl`
+
+~~~ bash +exec 
+adb shell input text 'curl\ localhost:49374/encrypt\ -d\ "foo"'
 ~~~
 
 <!-- end_slide -->
 
-![image:width:85%](pyweb-curl.png)
+![image:width:100%](pyweb-curl.png)
 
 <!-- end_slide -->
 
-# The other 50%: Android HTTP Client
+<!-- jump_to_middle -->
+# The other half: Android HTTP Client App
+
+<!-- end_slide -->
+
+# Android app
 
 * "default" Android App
 * MVVM
 * Retrofit
-* Kotlinx Serialization
+* KotlinX Serialization
 * Coroutines
 
 * No tests, because YOLO
@@ -307,14 +270,20 @@ curl 127.0.0.1:5000 -d 'Hello World 3.14' | jq
 
 <!-- end_slide -->
 
+![image:width:100%](pyweb-android-ui.png)
+
+<!-- end_slide -->
+
 # Retrofit Service
 
 ~~~ kotlin
-interface PythonService {
-    @POST("/")
-    suspend fun getFraktures(
-        @Body body: String
-    ): List
+interface PythonWebService {
+    @POST("/encrypt")
+    suspend fun encrypt(
+        @Body message: String
+    ): String
+
+    // similar for '/decrypt'
 }
 ~~~
 
@@ -328,84 +297,75 @@ class PythonBackend {
     // add converters etc.
     .create(PythonService::class.java)
 
-  suspend fun requestFraktures(message: String) =
+  suspend fun encrypt(message: String) =
     service
-      .getFraktures(message).map { 
-        it.removeSurrounding("\"") 
-      }
+      .encrypt(message)
+
+  // same for decrypt
 }
 ~~~
 
 <!-- end_slide -->
 
-# User Interface: View Model
+# Compose UI: Entry Point
 
 ~~~ kotlin
-fun loadNewFraktures(message: String) {
-  viewModelScope.launch {
-    fraktures = backend
-      .requestFraktures(
-        message
-      )
-  }
-}
+AppView(
+    encrypt = ::encrypt,
+    decrypt = ::decrypt,
+)
 ~~~
 
 <!-- end_slide -->
 
-# Jetpack Compose
+# Compose UI: Calling
 
 ~~~ kotlin
-LazyColumn {
-  items(fraktures) { fraktur ->
-    Card (
-      Modifier.clickable {
-        copyToClipboard(fraktur)
-      }) {
-      Box {
-        Text(
-          text = fraktur
-        )
-      }
+Button(
+    onClick = {
+        encryptedText = encrypt(plainText)
     }
-  }
-}
+) { Text("⬇️") }
 ~~~
 
 <!-- end_slide -->
 
-# Android Interop: Clipboard Manager
+# Service Interaction
 
 ~~~ kotlin
-val manager = getApplication()
-  .getSystemService()
-
-val clip = ClipData
-  .newPlainText(
-    "Fraktur", 
-    fraktur
-  )
-  
-manager?.setPrimaryClip(clip)
+    private fun encrypt(message: String): String = try {
+        val result = hsm.encrypt(message)
+        result
+    } catch (e: Exception) {
+        Log.e("MAinPY", "Couldn't encrypt.", e)
+        ""
+    }
 ~~~
 
 <!-- end_slide -->
+
+<!-- jump_to_middle -->
 
 # DEMO: Android calling Python Web
 
+~~~ bash +exec
+adb shell am start de.bodemann.fraktur/de.bodemann.python.MainActiviy
+~~~
+
 <!-- end_slide -->
 
-# Sub Summary
+# Step Back: Summary Sofar
 
-good                        | improvements
+good                        | not so good
 ----------------------------|---------
 clean separation (work/ui)  | android:usesCleartextTraffic="true" 👀
 flexible                    | manual python dependencies
-native                      | 
+native                      | webserver needs restarts
 fast                        | **developer and __user__ experience 🧐**  
 
 <!-- end_slide -->
 
+<!-- jump_to_middle -->
 # Chaquopy
 
 ## Python Runtime Embedded in Android App
@@ -422,22 +382,29 @@ fast                        | **developer and __user__ experience 🧐**
 
 <!-- end_slide -->
 
-# Chakotay Dependencies
+# Chakotay Plugin Dependencies
+
+libs.versions.toml
 
 ~~~ toml
-// libs.versions.toml
 [versions]
-python = "16.1.0"
+python="16.1.0"
 
 [plugins]
-python = { id = "com.chaquo.python", version.ref = "python" }
+python={id="com.chaquo.python",version.ref="python"}
 ~~~
 
-~~~ gradle
-// /build.gradle.kts
-alias(libs.plugins.python) apply false
+<!-- end_slide -->
 
-// /app/build.gradle.kts
+# Chaquopy Dependency Usage
+
+_in /build.gradle.kts_
+~~~ gradle
+alias(libs.plugins.python) apply false
+~~~ 
+
+_in /app/build.gradle.kts_
+~~~ gradle
 alias(libs.plugins.python)
 ~~~
 
@@ -445,12 +412,14 @@ alias(libs.plugins.python)
 
 # Configuration
 
+_in /app/build.gradle.kts_
 ~~~ gradle
-// /app/build.gradle.kts
 chaquopy {
     defaultConfig {
         pip {
-            install("pystitch==1.0.0")
+            install("requests")
+            install("cryptography")
+            install("yubihsm")
         }
 
         version = "3.13"
@@ -474,68 +443,82 @@ val python: Python by lazy {
 }
 ~~~
 
+🤯
+
 <!-- end_slide -->
 
 # 'Bind' Python in Kotlin
 
+_in /app/src/main/java/..._
+_and /app/src/main/python/🤯_
 ~~~ kotlin
-suspend fun requestFraktures(
+suspend fun encrypt(
   message: String
-): List {
-  val fraktur = python.getModule("fraktur")
+): String {
+  val hsm = python.getModule("ProxyHsm")
   
-  val result = fraktur.callAttr(
-    "generate", 
-    message, 
-    "all"
+  val result = hsm.callAttr(
+    "encrypt", 
+    message 
   )
-
-  val stringResult = result.toString()
-  return stringResult.split("\n")
 }
 ~~~
 
 <!-- end_slide -->
 
+<!-- jump_to_middle -->
+
 # DEMO of embeded Python
 
-// THINK ABOUT WIENERS
-{: .hidden}
+* Replacing the service with python instead of web
+
+# 🤯
 
 <!-- end_slide -->
 
-# UseCase
+# What Now and Why?
 
-## 🪡🧵 @ 🤖🐻 
-## 📈
-## 🔐🏒
-## py only things
+* Think of python only libraries
+* Think of language quirks in python / kotlin
+* Think of your own skills
+
+<!-- end_slide -->
+
+# What not and how?
+
+* NumPy: Works
+* MatPlotLib: Works
+  * **DEMO(?)**
+* SciPy: No
+
+* **YOUR**Py
+  * Depends on native packages
+  * Request new ones
+    * https://github.com/chaquo/chaquopy/issues
 
 <!-- end_slide -->
 
 # Summary
 
-* [termux](https://termux.org)
-  * unix like Terminal on the go
-  * experiment with OSS software
+* [Termux](https://termux.org)
+  * Unix like Terminal on the go
+  * Experiment with OSS software
 * [WebServer](https://flask.palletsprojects.com/)
-  * make your phone into a server
-  * serving versus surfing 🏄
+  * Make your phone into a server
+  * Serving versus surfing 🏄
 * [Embedding](https://chaquo.com/)
-  * make your app speak Python
-  * use all^1 of your Python libraries
-  * nice separation of work and design
+  * Make your app speak Python
+  * Use all^1 of your Python libraries
+  * Nice separation of work and design
 
 <!-- end_slide -->
 
-# Thanks {: style="flex:1" } 
+# Thanks
 
-## Questions {: style="flex:1" }  
+## Questions
 
-### Answers {: style="flex:1" }  
+### Answers
 
 github.com/mariobodemann/talk-python-on-android
 
-
-
-
+linkedin.com/in/mariobodemann

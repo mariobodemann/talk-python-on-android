@@ -22,13 +22,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -36,6 +36,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
+    
     buildFeatures {
         compose = true
     }
@@ -60,13 +61,12 @@ dependencies {
 
 chaquopy {
     defaultConfig {
-        val pythonPath = System.getenv("ZEPATCH_PYTHON_PATH")
-        if (!pythonPath.isNullOrBlank()) {
-            buildPython(pythonPath)
-        }
-
         pip {
-            install("pystitch==1.0.0")
+            install("requests")
+            install("cryptography")
+            install("yubihsm")
+            install("numpy")
+            install("matplotlib")
         }
 
         version = "3.13"
