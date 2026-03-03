@@ -65,6 +65,8 @@ chaquopy {
             install("requests")
             install("cryptography")
             install("yubihsm")
+            install("numpy")
+            install("matplotlib")
         }
 
         version = "3.13"

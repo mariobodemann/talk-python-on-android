@@ -3,12 +3,15 @@ package de.bodemann.python
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -30,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,7 +42,6 @@ import de.bodemann.fraktur.R
 import de.bodemann.python.hsm.DirectHsm
 import de.bodemann.python.hsm.WebHsm
 import de.bodemann.python.theme.PythonTheme
-import kotlinx.coroutines.runBlocking
 
 sealed class Mode {
     object Embedded : Mode()
@@ -57,15 +61,29 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            var matplotBitmap: Bitmap? by remember { mutableStateOf<Bitmap?>(null) }
+
             PythonTheme {
                 AppView(
                     encrypt = ::encrypt,
                     decrypt = ::decrypt,
+                    matplot = { matplotBitmap = matplot() },
                     copyToClipboard = ::copyToClipboard,
                 )
+                matplotBitmap?.let { bmp ->
+                    Image(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f))
+                            .clickable(
+                                onClick = { matplotBitmap = null }
+                            ),
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = null
+                    )
+                }
             }
         }
-
     }
 
     private fun encrypt(mode: Mode, message: String): String = try {
@@ -85,6 +103,9 @@ class MainActivity : ComponentActivity() {
         Log.e("MaInPy", "Couldn't decrypt.", e)
         ""
     }
+
+    private fun matplot() =
+        (pythons[Mode.Embedded] as DirectHsm).matplot()
 
     private fun copyToClipboard(message: String) {
         val manager = getSystemService(ClipboardManager::class.java)
@@ -108,6 +129,7 @@ class MainActivity : ComponentActivity() {
 fun AppView(
     encrypt: (Mode, String) -> String = { _, _ -> "" },
     decrypt: (Mode, String) -> String = { _, _ -> "" },
+    matplot: () -> Unit = { },
     copyToClipboard: (String) -> Unit = {},
 ) {
     var mode by remember { mutableStateOf<Mode>(Mode.WebServer) }
@@ -128,6 +150,14 @@ fun AppView(
                         onClick = { mode = Mode.Embedded }
                     ) {
                         Text("🐍")
+                    }
+                    IconButton(
+                        modifier = Modifier.background(
+                            color = Color.Transparent, shape = RoundedCornerShape(124.dp)
+                        ),
+                        onClick = matplot,
+                    ) {
+                        Text("📈")
                     }
                 }
             )

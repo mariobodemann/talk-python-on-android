@@ -3,9 +3,12 @@
 package de.bodemann.python.hsm
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import com.chaquo.python.PyObject
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
+import java.io.File
 
 class DirectHsm(
     context: Context
@@ -51,5 +54,16 @@ class DirectHsm(
 
         val stringResult = result?.callAttr("decode").toString()
         return stringResult
+    }
+
+    fun matplot(): Bitmap? {
+        setup()
+
+        return python?.let { py ->
+            val plotter = py.getModule("Plotter")
+            val path = plotter.callAttr("plot")?.toString()
+
+            BitmapFactory.decodeFile(path)
+        }
     }
 }

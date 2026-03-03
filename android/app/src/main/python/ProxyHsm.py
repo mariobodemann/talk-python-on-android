@@ -20,11 +20,12 @@ class ProxyHsm:
         @app.post('/encrypt')
         def encrypt():
             message = request.get_data()
-            return self.hsm.encrypt(message)
+            return f'"{self.hsm.encrypt(message).hex()}"'
         
         @app.post('/decrypt')
         def decrypt():
-            message = request.get_data()
+            message = bytes.fromhex(request.get_data(as_text=True).strip('"'))
+            print(message)
             return self.hsm.decrypt(message)
 
         @app.post('/sign')

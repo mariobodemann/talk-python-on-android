@@ -13,14 +13,12 @@ class PyHsm:
     def connect(self, host: str):
         self.hsm = YubiHsm.connect(host)
         self.session = self.hsm.create_session_derived(1, 'password')
-        self.log(f'session created: {self.session}')
 
     def disconnect(self):
         self.session.close()
         self.hsm.close()
 
     def generate_key(self, key_id: int):
-        self.log('Generating key')
         self.key = SymmetricKey.generate(
             self.session,
             key_id,
@@ -47,10 +45,8 @@ class PyHsm:
         return strip_zeros(self.key.decrypt_ecb(make_16(blob)))
 
     def sign(self, to_sign: str) -> str | None:
-        self.log(f'input:  {to_sign}')
         signature = self.key.sign_ecdsa(to_sign.encode())
         signed = signature.hex()
-        self.log(f'signed: {signed}')
 
         return signed
 
